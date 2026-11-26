@@ -9,7 +9,9 @@ public class HexGrid : MonoBehaviour
 
     public int chunkCountX = 4, chunkCountZ = 3;
 
-    public Color defaultColor = Color.white;
+    
+    /// ////////////////public Color defaultColor = Color.white;
+    
 
     public HexCell cellPrefab;
 	public Text cellLabelPrefab;
@@ -18,19 +20,29 @@ public class HexGrid : MonoBehaviour
     HexGridChunk[] chunks;
     HexCell[] cells;
 
+    public Color[] colors;
+
     void Awake()
 	{
-
+        
         cellCountX = chunkCountX * HexMetrics.chunkSizeX;
         cellCountZ = chunkCountZ * HexMetrics.chunkSizeZ;
 
+        HexMetrics.colors = colors;
+
         CreateChunks();
         CreateCells();
-
         
+        
+
     }
 
-    void CreateChunks()
+    void OnEnable()
+    {
+        HexMetrics.colors = colors;
+    }    
+
+        void CreateChunks()
     {
         chunks = new HexGridChunk[chunkCountX * chunkCountZ];
 
@@ -81,7 +93,7 @@ public class HexGrid : MonoBehaviour
 		cell.transform.localPosition = position;
 		cell.coordinates = HexCoordinates.FromOffsetCoordinates(x, z);
         
-		cell.color = defaultColor;
+		//////////////////cell.color = defaultColor;
 
         if (x > 0)
         {
