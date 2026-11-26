@@ -206,7 +206,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1635101752}
         m_TargetAssemblyTypeName: HexMapEditor, Assembly-CSharp
-        m_MethodName: SelectColor
+        m_MethodName: SetTerrainTypeIndex
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -1217,10 +1217,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::HexGrid
   chunkCountX: 4
   chunkCountZ: 4
-  defaultColor: {r: 1, g: 1, b: 1, a: 1}
   cellPrefab: {fileID: 5447330545327693271, guid: 2d2d6d03247071b42af1d07caf1a44e3, type: 3}
   cellLabelPrefab: {fileID: 1583670604467817485, guid: c7e7daf7a34b4a548b38d740dd4559e3, type: 3}
   chunkPrefab: {fileID: 4917027117606067082, guid: 67566a420f717834c8ea6b3253425dac, type: 3}
+  colors:
+  - {r: 1, g: 0.89235044, b: 0, a: 0}
+  - {r: 0, g: 1, b: 0.29947042, a: 0}
+  - {r: 0, g: 0.08170819, b: 1, a: 0}
+  - {r: 1, g: 1, b: 1, a: 0}
 --- !u!4 &868477015
 Transform:
   m_ObjectHideFlags: 0
@@ -1895,7 +1899,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1635101752}
         m_TargetAssemblyTypeName: HexMapEditor, Assembly-CSharp
-        m_MethodName: SelectColor
+        m_MethodName: SetTerrainTypeIndex
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -2245,7 +2249,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1635101752}
         m_TargetAssemblyTypeName: HexMapEditor, Assembly-CSharp
-        m_MethodName: SelectColor
+        m_MethodName: SetTerrainTypeIndex
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -2574,7 +2578,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1635101752}
         m_TargetAssemblyTypeName: HexMapEditor, Assembly-CSharp
-        m_MethodName: SelectColor
+        m_MethodName: SetTerrainTypeIndex
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -2844,11 +2848,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d2a73113281ac9d45a6acce778741670, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HexMapEditor
-  colors:
-  - {r: 1, g: 0.8521739, b: 0, a: 1}
-  - {r: 0.049584083, g: 0.8113208, b: 0, a: 1}
-  - {r: 0, g: 0, b: 1, a: 1}
-  - {r: 1, g: 1, b: 1, a: 1}
   hexGrid: {fileID: 868477014}
 --- !u!114 &1635101753
 MonoBehaviour:
@@ -3095,7 +3094,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 1635101752}
         m_TargetAssemblyTypeName: HexMapEditor, Assembly-CSharp
-        m_MethodName: SelectColor
+        m_MethodName: SetTerrainTypeIndex
         m_Mode: 3
         m_Arguments:
           m_ObjectArgument: {fileID: 0}

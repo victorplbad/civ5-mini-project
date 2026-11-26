@@ -6,17 +6,17 @@ using UnityEngine.EventSystems;
 public class HexMapEditor : MonoBehaviour
 {
 
-    public Color[] colors;
+    
 
     public HexGrid hexGrid;
 
-    private Color activeColor;
+    
 
 
     InputAction clickAction;
     InputAction mousePosAction;
 
-    bool applyColor;
+    
 
     int brushSize;
 
@@ -26,14 +26,7 @@ public class HexMapEditor : MonoBehaviour
     HexDirection dragDirection;
     HexCell previousCell;
 
-    public void SelectColor(int index)
-    {
-        applyColor = index >= 0;
-        if (applyColor)
-        {
-            activeColor = colors[index];
-        }
-    }
+    int activeTerrainTypeIndex;
 
 
 
@@ -42,7 +35,7 @@ public class HexMapEditor : MonoBehaviour
         clickAction = InputSystem.actions.FindAction("Click");
         mousePosAction = InputSystem.actions.FindAction("MousePos");
 
-        SelectColor(0);
+        
     }
 
 
@@ -59,6 +52,11 @@ public class HexMapEditor : MonoBehaviour
 
     }
 
+
+    public void SetTerrainTypeIndex(int index)
+    {
+        activeTerrainTypeIndex = index;
+    }
 
     void HandleInput()
     {
@@ -126,11 +124,10 @@ public class HexMapEditor : MonoBehaviour
     {
         if (cell)
         {
-            if (applyColor)
+            if (activeTerrainTypeIndex >= 0)
             {
-            cell.Color = activeColor;
+                cell.TerrainTypeIndex = activeTerrainTypeIndex;
             }
-
             if (riverMode == OptionalToggle.No)
             {
                 cell.RemoveRiver();
