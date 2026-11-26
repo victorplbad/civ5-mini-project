@@ -1,4 +1,6 @@
+using System.IO;
 using UnityEngine;
+
 
 public class HexCell : MonoBehaviour
 {
@@ -194,6 +196,17 @@ public class HexCell : MonoBehaviour
     void RefreshSelfOnly()
     {
         chunk.Refresh();
+    }
+
+
+    public void Save(BinaryWriter writer)
+    {
+        writer.Write(terrainTypeIndex);
+    }
+
+    public void Load(BinaryReader reader)
+    {
+        terrainTypeIndex = reader.ReadInt32();
     }
 
 }
