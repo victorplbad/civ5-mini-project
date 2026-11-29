@@ -25,7 +25,7 @@ public class HexMapEditor : MonoBehaviour
 
     bool isDrag;
     HexDirection dragDirection;
-    HexCell previousCell;
+    HexCell previousCell, searchFromCell;
 
     int activeTerrainTypeIndex;
 

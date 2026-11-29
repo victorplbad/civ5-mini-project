@@ -1,5 +1,6 @@
 using System.IO;
 using UnityEngine;
+using UnityEngine.UI;
 
 
 public class HexCell : MonoBehaviour
@@ -208,5 +209,22 @@ public class HexCell : MonoBehaviour
     {
         terrainTypeIndex = reader.ReadInt32();
     }
+
+    
+    
+
+    public void DisableHighlight()
+    {
+        Image highlight = uiRect.GetChild(0).GetComponent<Image>();
+        highlight.enabled = false;
+    }
+
+    public void EnableHighlight(Color color)
+    {
+        Image highlight = uiRect.GetChild(0).GetComponent<Image>();
+        highlight.color = color;
+        highlight.enabled = true;
+    }
+
 
 }
