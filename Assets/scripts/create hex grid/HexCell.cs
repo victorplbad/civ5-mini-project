@@ -19,6 +19,8 @@ public class HexCell : MonoBehaviour
     public bool hasIncomingRiver, hasOutgoingRiver;
     HexDirection incomingRiver, outgoingRiver;
 
+    int distance;
+
     public HexCell GetNeighbor(HexDirection direction)
     {
         return neighbors[(int)direction];
@@ -76,6 +78,43 @@ public class HexCell : MonoBehaviour
         }
     }
 
+    int waterLevel;
+    public int WaterLevel
+    {
+        get
+        {
+            return waterLevel;
+        }
+        set
+        {
+            if (waterLevel == value)
+            {
+                return;
+            }
+            waterLevel = value;
+            //ValidateRivers();
+            Refresh();
+        }
+    }
+
+
+    public bool IsUnderwater
+    {
+        get
+        {
+            return waterLevel > 0;
+        }
+    }
+
+    /*
+    public bool IsMountain
+    {
+        get
+        {
+            return IsMountain > 0;
+        }
+    }
+    */
 
     /// <summary>
     /// /// river belove
@@ -226,5 +265,24 @@ public class HexCell : MonoBehaviour
         highlight.enabled = true;
     }
 
+
+    void UpdateDistanceLabel()
+    {
+        Text label = uiRect.GetComponent<Text>();
+        label.text = distance == int.MaxValue ? "" : distance.ToString();
+    }
+
+    public int Distance
+    {
+        get
+        {
+            return distance;
+        }
+        set
+        {
+            distance = value;
+            UpdateDistanceLabel();
+        }
+    }
 
 }

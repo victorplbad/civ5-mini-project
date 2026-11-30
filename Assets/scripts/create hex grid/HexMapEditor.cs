@@ -3,6 +3,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.EventSystems;
 using System.IO;
+using Unity.Jobs;
 
 public class HexMapEditor : MonoBehaviour
 {
@@ -29,6 +30,7 @@ public class HexMapEditor : MonoBehaviour
 
     int activeTerrainTypeIndex;
 
+    public bool editMode;
 
 
     void Awake()
@@ -53,6 +55,21 @@ public class HexMapEditor : MonoBehaviour
 
     }
 
+    public void SetEditMode()
+    {
+        if (editMode == true)
+        {
+            editMode = false;
+        }
+        else
+        {
+            editMode = true;
+        }
+           
+        Debug.Log(editMode);
+        hexGrid.ShowUI(!editMode);//// for debug?
+    }
+
 
     public void SetTerrainTypeIndex(int index)
     {
@@ -74,7 +91,14 @@ public class HexMapEditor : MonoBehaviour
             {
                 isDrag = false;
             }
-            EditCells(currentCell);
+            if (editMode)
+            {
+                EditCells(currentCell);
+            }
+            else
+            {
+                hexGrid.FindDistancesTo(currentCell);
+            }
             previousCell = currentCell;
         }
         else
@@ -149,10 +173,12 @@ public class HexMapEditor : MonoBehaviour
         brushSize = (int)size;
     }
 
+    /*
     public void ShowUI(bool visible)
     {
         hexGrid.ShowUI(visible);
     }
+    */
 
     enum OptionalToggle
     {

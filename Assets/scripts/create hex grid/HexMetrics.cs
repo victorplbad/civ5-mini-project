@@ -12,6 +12,8 @@ public static class HexMetrics
 
     public const int chunkSizeX = 5, chunkSizeZ = 5;
 
+    public const int waterLevel = 0;
+
     public static Color[] colors;
 
     public static Vector3[] corners = {

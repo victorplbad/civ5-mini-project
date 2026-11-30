@@ -1,7 +1,9 @@
-using UnityEngine;
-using UnityEngine.UI;
-using UnityEngine.InputSystem;
+using System.Collections;
+using System.Collections.Generic;
 using System.IO;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 public class HexGrid : MonoBehaviour
 {
@@ -94,8 +96,6 @@ public class HexGrid : MonoBehaviour
 		cell.transform.localPosition = position;
 		cell.coordinates = HexCoordinates.FromOffsetCoordinates(x, z);
         
-		//////////////////cell.color = defaultColor;
-
         if (x > 0)
         {
             cell.SetNeighbor(HexDirection.W, cells[i - 1]);
@@ -124,7 +124,7 @@ public class HexGrid : MonoBehaviour
         Text label = Instantiate<Text>(cellLabelPrefab);
 		
 		label.rectTransform.anchoredPosition = new Vector2(position.x, position.z);
-		label.text = cell.coordinates.ToStringOnSeparateLines();
+		//label.text = cell.coordinates.ToStringOnSeparateLines(); //////////
         cell.uiRect = label.rectTransform;
 
 
@@ -158,6 +158,7 @@ public class HexGrid : MonoBehaviour
         return cells[x + z * cellCountX];
     }
 
+    
     public void ShowUI(bool visible)
     {
         for (int i = 0; i < chunks.Length; i++)
@@ -165,7 +166,7 @@ public class HexGrid : MonoBehaviour
             chunks[i].ShowUI(visible);
         }
     }
-
+    
 
     public void Save(BinaryWriter writer)
     {
@@ -177,6 +178,7 @@ public class HexGrid : MonoBehaviour
 
     public void Load(BinaryReader reader)
     {
+        StopAllCoroutines();
         for (int i = 0; i < cells.Length; i++)
         {
             cells[i].Load(reader);
@@ -186,5 +188,54 @@ public class HexGrid : MonoBehaviour
             chunks[i].Refresh();
         }
     }
+
+    public void FindDistancesTo(HexCell cell)
+    {
+        StopAllCoroutines();
+        StartCoroutine(Search(cell));
+    }
+
+    IEnumerator Search(HexCell cell)
+    {
+        for (int i = 0; i < cells.Length; i++)
+        {
+            cells[i].Distance = int.MaxValue;
+        }
+        WaitForSeconds delay = new WaitForSeconds(1 / 60f);
+        Queue<HexCell> frontier = new Queue<HexCell>();
+        cell.Distance = 0;
+        frontier.Enqueue(cell);
+
+        while (frontier.Count > 0)
+        {
+            yield return delay;
+            HexCell current = frontier.Dequeue();
+
+            for (HexDirection d = HexDirection.NE; d <= HexDirection.NW; d++)
+            {
+                HexCell neighbor = current.GetNeighbor(d);
+                if (neighbor == null || neighbor.Distance != int.MaxValue)
+                {
+                    continue;
+                }
+                if (neighbor.IsUnderwater)
+                {
+                    continue;
+                }
+                /*
+                if (neighbor.IsMountain)
+                {
+                    continue;
+                }
+                */
+                neighbor.Distance = current.Distance + 1;
+                frontier.Enqueue(neighbor);
+            
+            }
+        }
+
+    }
+
+
 
 }
