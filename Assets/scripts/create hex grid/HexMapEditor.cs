@@ -66,8 +66,7 @@ public class HexMapEditor : MonoBehaviour
             editMode = true;
         }
            
-        Debug.Log(editMode);
-        hexGrid.ShowUI(!editMode);//// for debug?
+        hexGrid.ShowUI(!editMode); // for edit mode
     }
 
 
@@ -173,12 +172,7 @@ public class HexMapEditor : MonoBehaviour
         brushSize = (int)size;
     }
 
-    /*
-    public void ShowUI(bool visible)
-    {
-        hexGrid.ShowUI(visible);
-    }
-    */
+   
 
     enum OptionalToggle
     {
