@@ -17,6 +17,7 @@ public class HexMapEditor : MonoBehaviour
 
     InputAction clickAction;
     InputAction mousePosAction;
+    InputAction LeftShiftAction;
 
     
 
@@ -37,8 +38,8 @@ public class HexMapEditor : MonoBehaviour
     {
         clickAction = InputSystem.actions.FindAction("Click");
         mousePosAction = InputSystem.actions.FindAction("MousePos");
+        LeftShiftAction = InputSystem.actions.FindAction("LeftShift");
 
-        
     }
 
 
@@ -94,9 +95,18 @@ public class HexMapEditor : MonoBehaviour
             {
                 EditCells(currentCell);
             }
-            else
+            else if (LeftShiftAction.IsPressed())
             {
-                hexGrid.FindDistancesTo(currentCell);
+                if (searchFromCell)
+                {
+                    searchFromCell.DisableHighlight();
+                }
+                searchFromCell = currentCell;
+                searchFromCell.EnableHighlight(Color.blue);
+            }
+            else if(searchFromCell && searchFromCell != currentCell) 
+            {
+                hexGrid.FindPath(searchFromCell, currentCell);
             }
             previousCell = currentCell;
         }
