@@ -29,6 +29,8 @@ public class HexCell : MonoBehaviour
 
     int elevation = int.MinValue;
 
+    public HexCell PathFrom { get; set; }
+
     public HexCell GetNeighbor(HexDirection direction)
     {
         return neighbors[(int)direction];

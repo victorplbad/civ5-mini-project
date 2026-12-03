@@ -12,9 +12,6 @@ public class HexGrid : MonoBehaviour
 
     public int chunkCountX = 4, chunkCountZ = 3;
 
-    
-    /// ////////////////public Color defaultColor = Color.white;
-    
 
     public HexCell cellPrefab;
 	public Text cellLabelPrefab;
@@ -24,6 +21,8 @@ public class HexGrid : MonoBehaviour
     HexCell[] cells;
 
     public Color[] colors;
+
+    
 
     void Awake()
 	{
@@ -216,6 +215,17 @@ public class HexGrid : MonoBehaviour
             HexCell current = frontier[0];
             frontier.RemoveAt(0);
 
+            if (current == toCell)
+            {
+                current = current.PathFrom;
+                while (current != fromCell)
+                {
+                    current.EnableHighlight(Color.white);
+                    current = current.PathFrom;
+                }
+                break;
+            }
+
             for (HexDirection d = HexDirection.NE; d <= HexDirection.NW; d++)
             {
                 HexCell neighbor = current.GetNeighbor(d);
@@ -252,11 +262,13 @@ public class HexGrid : MonoBehaviour
                 if (neighbor.Distance == int.MaxValue)
                 {
                     neighbor.Distance = distance;
+                    neighbor.PathFrom = current;
                     frontier.Add(neighbor);
                 }
                 else if (distance < neighbor.Distance)
                 {
                     neighbor.Distance = distance;
+                    neighbor.PathFrom = current;
                 }
                 frontier.Sort((x, y) => x.Distance.CompareTo(y.Distance));
                 neighbor.Distance = current.Distance + 1;
