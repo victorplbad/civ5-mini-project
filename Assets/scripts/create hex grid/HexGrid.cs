@@ -238,16 +238,18 @@ public class HexGrid : MonoBehaviour
                     continue;
                 }
                 // mountain
+                
                 HexEdgeType edgeType = current.GetEdgeType(neighbor);
-                if (edgeType == HexEdgeType.Cliff)
+                /*
+                 * if (edgeType == HexEdgeType.Cliff)
                 {
                     continue;
                 }
-               
+               */
+
                 int distance = current.Distance;
                 
-                 // roade
-                /*
+                // roade
                 if (current.HasRoadThroughEdge(d))
                 {
                     distance += 1;
@@ -257,7 +259,7 @@ public class HexGrid : MonoBehaviour
                     distance += edgeType == HexEdgeType.Flat ? 5 : 10;
                     //distance += neighbor.UrbanLevel + neighbor.FarmLevel + neighbor.PlantLevel;
                 }
-                */
+                
                 
                 if (neighbor.Distance == int.MaxValue)
                 {
