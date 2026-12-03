@@ -1,5 +1,6 @@
 using System.IO;
 using UnityEngine;
+using UnityEngine.Splines.ExtrusionShapes;
 using UnityEngine.UI;
 
 
@@ -12,6 +13,9 @@ public class HexCell : MonoBehaviour
     [SerializeField]
     HexCell[] neighbors;
 
+    [SerializeField]
+    bool[] roads;
+
     public RectTransform uiRect;
 
     public HexGridChunk chunk;
@@ -20,6 +24,10 @@ public class HexCell : MonoBehaviour
     HexDirection incomingRiver, outgoingRiver;
 
     int distance;
+
+    int specialIndex;
+
+    int elevation = int.MinValue;
 
     public HexCell GetNeighbor(HexDirection direction)
     {
@@ -30,6 +38,55 @@ public class HexCell : MonoBehaviour
     {
         neighbors[(int)direction] = cell;
         cell.neighbors[(int)direction.Opposite()] = this;
+    }
+
+    public HexEdgeType GetEdgeType(HexDirection direction)
+    {
+        return HexMetrics.GetEdgeType(elevation, neighbors[(int)direction].elevation);
+    }
+
+    public HexEdgeType GetEdgeType(HexCell otherCell)
+    {
+        return HexMetrics.GetEdgeType(elevation, otherCell.elevation);
+    }
+
+    void SetRoad(int index, bool state)
+    {
+        roads[index] = state;
+        neighbors[index].roads[(int)((HexDirection)index).Opposite()] = state;
+        neighbors[index].RefreshSelfOnly();
+        RefreshSelfOnly();
+    }
+
+    void ValidateRivers()
+    {
+        if (
+            hasOutgoingRiver &&
+            !IsValidRiverDestination(GetNeighbor(outgoingRiver))
+        )
+        {
+            RemoveOutgoingRiver();
+        }
+        if (
+            hasIncomingRiver &&
+            !GetNeighbor(incomingRiver).IsValidRiverDestination(this)
+        )
+        {
+            RemoveIncomingRiver();
+        }
+    }
+
+    void RefreshPosition()
+    {
+        Vector3 position = transform.localPosition;
+        //position.y = elevation * HexMetrics.elevationStep;
+        
+        //position.y += (HexMetrics.SampleNoise(position).y * 2f - 1f) * HexMetrics.elevationPerturbStrength;
+        transform.localPosition = position;
+
+        Vector3 uiPosition = uiRect.localPosition;
+        uiPosition.z = -position.y;
+        uiRect.localPosition = uiPosition;
     }
 
     void Refresh()
@@ -75,6 +132,34 @@ public class HexCell : MonoBehaviour
                 terrainTypeIndex = value;
                 Refresh();
             }
+        }
+    }
+
+    public int Elevation
+    {
+        get
+        {
+            return elevation;
+        }
+        set
+        {
+            if (elevation == value)
+            {
+                return;
+            }
+            elevation = value;
+            RefreshPosition();
+            ValidateRivers();
+
+            for (int i = 0; i < roads.Length; i++)
+            {
+                if (roads[i] && GetElevationDifference((HexDirection)i) > 1)
+                {
+                    SetRoad(i, false);
+                }
+            }
+
+            Refresh();
         }
     }
 
@@ -135,6 +220,21 @@ public class HexCell : MonoBehaviour
         }
     }
 
+    public bool HasRoads
+    {
+        get
+        {
+            for (int i = 0; i < roads.Length; i++)
+            {
+                if (roads[i])
+                {
+                    return true;
+                }
+            }
+            return false;
+        }
+    }
+
     public HexDirection IncomingRiver
     {
         get
@@ -164,6 +264,30 @@ public class HexCell : MonoBehaviour
         get
         {
             return hasIncomingRiver != hasOutgoingRiver;
+        }
+    }
+
+    public int SpecialIndex
+    {
+        get
+        {
+            return specialIndex;
+        }
+        set
+        {
+            if (specialIndex != value && !HasRiver)
+            {
+                specialIndex = value;
+                RemoveRoads();
+                RefreshSelfOnly();
+            }
+        }
+    }
+    public bool IsSpecial
+    {
+        get
+        {
+            return specialIndex > 0;
         }
     }
 
@@ -216,21 +340,64 @@ public class HexCell : MonoBehaviour
         }
 
         HexCell neighbor = GetNeighbor(direction);
+        if (!IsValidRiverDestination(neighbor))
+        {
+            return;
+        }
 
-        RemoveOutgoingRiver();// move or del
+        RemoveOutgoingRiver();
         if (hasIncomingRiver && incomingRiver == direction)
         {
             RemoveIncomingRiver();
         }
-        
         hasOutgoingRiver = true;
         outgoingRiver = direction;
-        RefreshSelfOnly();
+        specialIndex = 0;
 
         neighbor.RemoveIncomingRiver();
         neighbor.hasIncomingRiver = true;
         neighbor.incomingRiver = direction.Opposite();
-        neighbor.RefreshSelfOnly();
+        neighbor.specialIndex = 0;
+
+        SetRoad((int)direction, false);
+    }
+
+    public bool HasRoadThroughEdge(HexDirection direction)
+    {
+        return roads[(int)direction];
+    }
+
+    public void AddRoad(HexDirection direction)
+    {
+        if ( !roads[(int)direction] && !HasRiverThroughEdge(direction) && !IsSpecial && !GetNeighbor(direction).IsSpecial && GetElevationDifference(direction) <= 1
+        )
+        {
+            SetRoad((int)direction, true);
+        }
+    }
+
+    public void RemoveRoads()
+    {
+        for (int i = 0; i < neighbors.Length; i++)
+        {
+            if (roads[i])
+            {
+                SetRoad(i, false);
+            }
+        }
+    }
+
+    public int GetElevationDifference(HexDirection direction)
+    {
+        int difference = elevation - GetNeighbor(direction).elevation;
+        return difference >= 0 ? difference : -difference;
+    }
+
+    bool IsValidRiverDestination(HexCell neighbor)
+    {
+        return neighbor && (
+            elevation >= neighbor.elevation || waterLevel == neighbor.elevation
+        );
     }
 
     void RefreshSelfOnly()
