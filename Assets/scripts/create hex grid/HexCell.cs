@@ -32,6 +32,8 @@ public class HexCell : MonoBehaviour
     public HexCell PathFrom { get; set; }
 
     public int SearchHeuristic { get; set; }
+    
+    public HexCell NextWithSamePriority { get; set; }
 
 
 
@@ -439,15 +441,17 @@ public class HexCell : MonoBehaviour
     }
 
 
+    
     //void UpdateDistanceLabel()
     //{
     //    Text label = uiRect.GetComponent<Text>();
-    //    label.text = distance == int.MaxValue ? "" : distance.ToString();
+    //    label.text = distance.ToString();
     //}
-    void UpdateDistanceLabel()
+
+    public void SetLabel(string text)
     {
-        Text label = uiRect.GetComponent<Text>();
-        label.text = distance.ToString();
+        UnityEngine.UI.Text label = uiRect.GetComponent<Text>();
+        label.text = text;
     }
 
     public int Distance
@@ -459,7 +463,7 @@ public class HexCell : MonoBehaviour
         set
         {
             distance = value;
-            UpdateDistanceLabel();
+            //UpdateDistanceLabel();
         }
     }
 

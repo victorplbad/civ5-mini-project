@@ -105,7 +105,7 @@ public class HexMapEditor : MonoBehaviour
                 }
                 if (searchToCell)
                 {
-                    hexGrid.FindPath(searchFromCell, searchToCell);
+                    hexGrid.FindPath(searchFromCell, searchToCell, 24);
                 }
                 searchFromCell = currentCell;
                 searchFromCell.EnableHighlight(Color.blue);
@@ -113,7 +113,7 @@ public class HexMapEditor : MonoBehaviour
             else if(searchFromCell && searchFromCell != currentCell) 
             {
                 searchToCell = currentCell;
-                hexGrid.FindPath(searchFromCell, searchToCell); 
+                hexGrid.FindPath(searchFromCell, searchToCell, 24); 
                 
             }
             
