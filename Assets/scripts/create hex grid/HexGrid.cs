@@ -123,7 +123,6 @@ public class HexGrid : MonoBehaviour
         Text label = Instantiate<Text>(cellLabelPrefab);
 		
 		label.rectTransform.anchoredPosition = new Vector2(position.x, position.z);
-		//label.text = cell.coordinates.ToStringOnSeparateLines(); //////////
         cell.uiRect = label.rectTransform;
 
 
@@ -250,6 +249,7 @@ public class HexGrid : MonoBehaviour
                 int distance = current.Distance;
                 
                 // roade
+                /*
                 if (current.HasRoadThroughEdge(d))
                 {
                     distance += 1;
@@ -259,12 +259,13 @@ public class HexGrid : MonoBehaviour
                     distance += edgeType == HexEdgeType.Flat ? 5 : 10;
                     //distance += neighbor.UrbanLevel + neighbor.FarmLevel + neighbor.PlantLevel;
                 }
-                
+                */
                 
                 if (neighbor.Distance == int.MaxValue)
                 {
                     neighbor.Distance = distance;
                     neighbor.PathFrom = current;
+                    neighbor.SearchHeuristic = neighbor.coordinates.DistanceTo(toCell.coordinates);
                     frontier.Add(neighbor);
                 }
                 else if (distance < neighbor.Distance)
@@ -272,7 +273,7 @@ public class HexGrid : MonoBehaviour
                     neighbor.Distance = distance;
                     neighbor.PathFrom = current;
                 }
-                frontier.Sort((x, y) => x.Distance.CompareTo(y.Distance));
+                frontier.Sort((x, y) => x.SearchPriority.CompareTo(y.SearchPriority));
                 neighbor.Distance = current.Distance + 1;
                 frontier.Add(neighbor);
 

@@ -31,6 +31,10 @@ public class HexCell : MonoBehaviour
 
     public HexCell PathFrom { get; set; }
 
+    public int SearchHeuristic { get; set; }
+
+
+
     public HexCell GetNeighbor(HexDirection direction)
     {
         return neighbors[(int)direction];
@@ -451,6 +455,14 @@ public class HexCell : MonoBehaviour
         {
             distance = value;
             UpdateDistanceLabel();
+        }
+    }
+
+    public int SearchPriority
+    {
+        get
+        {
+            return distance + SearchHeuristic;
         }
     }
 

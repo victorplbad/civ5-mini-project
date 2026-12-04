@@ -27,7 +27,7 @@ public class HexMapEditor : MonoBehaviour
 
     bool isDrag;
     HexDirection dragDirection;
-    HexCell previousCell, searchFromCell;
+    HexCell previousCell, searchFromCell, searchToCell;
 
     int activeTerrainTypeIndex;
 
@@ -95,18 +95,23 @@ public class HexMapEditor : MonoBehaviour
             {
                 EditCells(currentCell);
             }
-            else if (LeftShiftAction.IsPressed())
+            else if (LeftShiftAction.IsPressed() && searchToCell != currentCell)
             {
                 if (searchFromCell)
                 {
                     searchFromCell.DisableHighlight();
+                }
+                if (searchToCell)
+                {
+                    hexGrid.FindPath(searchFromCell, searchToCell);
                 }
                 searchFromCell = currentCell;
                 searchFromCell.EnableHighlight(Color.blue);
             }
             else if(searchFromCell && searchFromCell != currentCell) 
             {
-                hexGrid.FindPath(searchFromCell, currentCell);
+                searchToCell = currentCell;
+                hexGrid.FindPath(searchFromCell, searchToCell);
             }
             previousCell = currentCell;
         }
