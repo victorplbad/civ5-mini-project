@@ -190,6 +190,7 @@ public class HexGrid : MonoBehaviour
     public void FindPath(HexCell fromCell, HexCell toCell)
     {
         StopAllCoroutines();
+        //StartCoroutine(Search(fromCell, toCell)); // new
         StartCoroutine(Search(fromCell, toCell));
     }
 
@@ -214,14 +215,51 @@ public class HexGrid : MonoBehaviour
             HexCell current = frontier[0];
             frontier.RemoveAt(0);
 
+            //if (current == toCell)
+            //{
+            //    Debug.Log("Reached endpoint!");
+
+
+            //    current = current.PathFrom;
+            //    while (current != fromCell)
+            //    {
+            //        current.EnableHighlight(Color.white);
+            //        current = current.PathFrom;
+            //    }
+
+            //    //current = current.PathFrom; // newer
+            //    //while (current != fromCell)
+            //    //{
+            //    //    current.EnableHighlight(Color.white);
+            //    //    current = current.PathFrom;
+            //    //}
+            //    break;
+            //}
+
             if (current == toCell)
             {
-                current = current.PathFrom;
-                while (current != fromCell)
+                //Debug.Log("Reached endpoint!");
+
+                int safetyCounter = 0;
+
+                while (current != null && current != fromCell)
                 {
+                    //Debug.Log("Current cell: " + current.coordinates);
+
                     current.EnableHighlight(Color.white);
                     current = current.PathFrom;
+
+                    safetyCounter++;
+
+                    if (safetyCounter > 100)
+                    {
+                        Debug.LogError("Infinite loop detected!");
+                        break;
+                    }
                 }
+
+                //Debug.Log("Path reconstruction finished!");
+
                 break;
             }
 
@@ -246,8 +284,8 @@ public class HexGrid : MonoBehaviour
                 }
                */
 
-                int distance = current.Distance;
-                
+                int distance = current.Distance + 1;
+
                 // roade
                 /*
                 if (current.HasRoadThroughEdge(d))
@@ -260,7 +298,7 @@ public class HexGrid : MonoBehaviour
                     //distance += neighbor.UrbanLevel + neighbor.FarmLevel + neighbor.PlantLevel;
                 }
                 */
-                
+
                 if (neighbor.Distance == int.MaxValue)
                 {
                     neighbor.Distance = distance;
@@ -273,15 +311,22 @@ public class HexGrid : MonoBehaviour
                     neighbor.Distance = distance;
                     neighbor.PathFrom = current;
                 }
+
                 frontier.Sort((x, y) => x.SearchPriority.CompareTo(y.SearchPriority));
-                neighbor.Distance = current.Distance + 1;
-                frontier.Add(neighbor);
 
             }
         }
 
     }
 
+
+    public void FindDistancesTo(HexCell cell)
+    {
+        for (int i = 0; i < cells.Length; i++)
+        {
+            cells[i].Distance = 0;
+        }
+    }
 
 
 }

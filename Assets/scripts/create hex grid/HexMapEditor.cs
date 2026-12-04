@@ -91,10 +91,12 @@ public class HexMapEditor : MonoBehaviour
             {
                 isDrag = false;
             }
+
             if (editMode)
             {
                 EditCells(currentCell);
             }
+
             else if (LeftShiftAction.IsPressed() && searchToCell != currentCell)
             {
                 if (searchFromCell)
@@ -111,9 +113,13 @@ public class HexMapEditor : MonoBehaviour
             else if(searchFromCell && searchFromCell != currentCell) 
             {
                 searchToCell = currentCell;
-                hexGrid.FindPath(searchFromCell, searchToCell);
+                hexGrid.FindPath(searchFromCell, searchToCell); 
+                
             }
+            
+            
             previousCell = currentCell;
+
         }
         else
         {
