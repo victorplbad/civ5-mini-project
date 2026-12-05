@@ -33,6 +33,8 @@ public class HexMapEditor : MonoBehaviour
 
     public bool editMode;
 
+    public HexUnit unitPrefab;
+
 
     void Awake()
     {
@@ -75,6 +77,8 @@ public class HexMapEditor : MonoBehaviour
     {
         activeTerrainTypeIndex = index;
     }
+
+
 
     void HandleInput()
     {
