@@ -777,7 +777,7 @@ MonoBehaviour:
           m_IntArgument: 0
           m_FloatArgument: 0
           m_StringArgument: 
-          m_BoolArgument: 1
+          m_BoolArgument: 0
         m_CallState: 2
   m_IsOn: 0
 --- !u!1 &244036713
@@ -4508,8 +4508,6 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HexMapEditor
   hexGrid: {fileID: 868477014}
-  editMode: 0
-  unitPrefab: {fileID: 4086783895971079202, guid: a544268b4ee816e48bfe928c5122bfdb, type: 3}
 --- !u!114 &1635101753
 MonoBehaviour:
   m_ObjectHideFlags: 0

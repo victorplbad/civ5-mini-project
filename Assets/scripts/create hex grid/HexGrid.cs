@@ -167,6 +167,7 @@ public class HexGrid : MonoBehaviour
         return cells[x + z * cellCountX];
     }
 
+
     
     public void ShowUI(bool visible)
     {
@@ -242,7 +243,7 @@ public class HexGrid : MonoBehaviour
         currentPathTo.EnableHighlight(Color.red);
     }
 
-    void ClearPath()
+   public void ClearPath()
     {
         if (currentPathExists)
         {

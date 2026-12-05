@@ -28,11 +28,11 @@ public class HexMapEditor : MonoBehaviour
 
     bool isDrag;
     HexDirection dragDirection;
-    HexCell previousCell, searchFromCell, searchToCell;
+    HexCell previousCell;
 
     int activeTerrainTypeIndex;
 
-    public bool editMode;
+    
 
     
 
@@ -44,7 +44,7 @@ public class HexMapEditor : MonoBehaviour
         leftShiftAction = InputSystem.actions.FindAction("LeftShift");
         uKeyAction = InputSystem.actions.FindAction("UKey");
 
-        
+        SetEditMode(false);
 
     }
 
@@ -71,18 +71,10 @@ public class HexMapEditor : MonoBehaviour
         previousCell = null;
     }
 
-    public void SetEditMode()
+    public void SetEditMode(bool toggle)
     {
-        if (editMode == true)
-        {
-            editMode = false;
-        }
-        else
-        {
-            editMode = true;
-        }
-           
-        hexGrid.ShowUI(!editMode); // for edit mode
+        
+        enabled = toggle;
     }
 
 
@@ -94,7 +86,7 @@ public class HexMapEditor : MonoBehaviour
 
     HexCell GetCellUnderCursor()
     {
-        //Ray inputRay = Camera.main.ScreenPointToRay(Input.mousePosition);
+        
         Ray inputRay = Camera.main.ScreenPointToRay(mousePosAction.ReadValue<Vector2>());
         RaycastHit hit;
         if (Physics.Raycast(inputRay, out hit))
@@ -126,11 +118,7 @@ public class HexMapEditor : MonoBehaviour
 
     void HandleInput()
     {
-        //Ray inputRay = Camera.main.ScreenPointToRay(mousePosAction.ReadValue<Vector2>());
-        //RaycastHit hit;
-        //if (Physics.Raycast(inputRay, out hit))
-        //{
-        //    HexCell currentCell = hexGrid.GetCell(hit.point);
+        
         HexCell currentCell = GetCellUnderCursor();
         if (currentCell)
         {
@@ -144,30 +132,30 @@ public class HexMapEditor : MonoBehaviour
                 isDrag = false;
             }
 
-            if (editMode)
-            {
-                EditCells(currentCell);
-            }
+            
+            
+            EditCells(currentCell);
+            
 
-            else if (leftShiftAction.IsPressed() && searchToCell != currentCell)
-            {
-                if (searchFromCell)
-                {
-                    searchFromCell.DisableHighlight();
-                }
-                if (searchToCell)
-                {
-                    hexGrid.FindPath(searchFromCell, searchToCell, 24);
-                }
-                searchFromCell = currentCell;
-                searchFromCell.EnableHighlight(Color.blue);
-            }
-            else if(searchFromCell && searchFromCell != currentCell) 
-            {
-                searchToCell = currentCell;
-                hexGrid.FindPath(searchFromCell, searchToCell, 24); 
+            //else if (leftShiftAction.IsPressed() && searchToCell != currentCell)
+            //{
+            //    if (searchFromCell)
+            //    {
+            //        searchFromCell.DisableHighlight();
+            //    }
+            //    if (searchToCell)
+            //    {
+            //        hexGrid.FindPath(searchFromCell, searchToCell, 24);
+            //    }
+            //    searchFromCell = currentCell;
+            //    searchFromCell.EnableHighlight(Color.blue);
+            //}
+            //else if(searchFromCell && searchFromCell != currentCell) 
+            //{
+            //    searchToCell = currentCell;
+            //    hexGrid.FindPath(searchFromCell, searchToCell, 24); 
                 
-            }
+            //}
             
             
             previousCell = currentCell;
