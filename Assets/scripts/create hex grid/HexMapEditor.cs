@@ -34,7 +34,7 @@ public class HexMapEditor : MonoBehaviour
 
     public bool editMode;
 
-    public HexUnit unitPrefab;
+    
 
 
     void Awake()
@@ -109,10 +109,7 @@ public class HexMapEditor : MonoBehaviour
         HexCell cell = GetCellUnderCursor();
         if (cell && !cell.Unit)
         {
-            HexUnit unit = Instantiate(unitPrefab);
-            unit.transform.SetParent(hexGrid.transform, false);
-            unit.Location = cell;
-            unit.Orientation = Random.Range(0f, 360f);
+            hexGrid.AddUnit(Instantiate(HexUnit.unitPrefab), cell, Random.Range(0f, 360f));
         }
     }
 
@@ -121,7 +118,7 @@ public class HexMapEditor : MonoBehaviour
         HexCell cell = GetCellUnderCursor();
         if (cell && cell.Unit)
         {
-            cell.Unit.Die();
+            hexGrid.RemoveUnit(cell.Unit);
         }
     }
 
@@ -264,8 +261,7 @@ public class HexMapEditor : MonoBehaviour
     public void Save()
     {
         string path = Path.Combine(Application.persistentDataPath, "test.map");
-        using (
-            BinaryWriter writer = new BinaryWriter(File.Open(path, FileMode.Create)))
+        using (BinaryWriter writer = new BinaryWriter(File.Open(path, FileMode.Create)))
         {
             hexGrid.Save(writer);
         }

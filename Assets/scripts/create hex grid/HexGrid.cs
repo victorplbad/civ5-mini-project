@@ -29,6 +29,9 @@ public class HexGrid : MonoBehaviour
     HexCell currentPathFrom, currentPathTo;
     bool currentPathExists;
 
+    List<HexUnit> units = new List<HexUnit>();
+
+    public HexUnit unitPrefab;
 
     void Awake()
 	{
@@ -37,6 +40,8 @@ public class HexGrid : MonoBehaviour
         cellCountZ = chunkCountZ * HexMetrics.chunkSizeZ;
 
         HexMetrics.colors = colors;
+
+        HexUnit.unitPrefab = unitPrefab;
 
         CreateChunks();
         CreateCells();
@@ -48,6 +53,7 @@ public class HexGrid : MonoBehaviour
     void OnEnable()
     {
         HexMetrics.colors = colors;
+        HexUnit.unitPrefab = unitPrefab;
     }    
 
         void CreateChunks()
@@ -177,11 +183,17 @@ public class HexGrid : MonoBehaviour
         {
             cells[i].Save(writer);
         }
+        writer.Write(units.Count);
+        for (int i = 0; i < units.Count; i++)
+        {
+            units[i].Save(writer);
+        }
     }
 
     public void Load(BinaryReader reader)
     {
         ClearPath();
+        ClearUnits();
 
         for (int i = 0; i < cells.Length; i++)
         {
@@ -190,6 +202,12 @@ public class HexGrid : MonoBehaviour
         for (int i = 0; i < chunks.Length; i++)
         {
             chunks[i].Refresh();
+        }
+        
+        int unitCount = reader.ReadInt32();
+        for (int i = 0; i < unitCount; i++)
+        {
+            HexUnit.Load(reader, this);
         }
     }
 
@@ -244,6 +262,29 @@ public class HexGrid : MonoBehaviour
             currentPathTo.DisableHighlight();
         }
         currentPathFrom = currentPathTo = null;
+    }
+
+    void ClearUnits()
+    {
+        for (int i = 0; i < units.Count; i++)
+        {
+            units[i].Die();
+        }
+        units.Clear();
+    }
+
+    public void AddUnit(HexUnit unit, HexCell location, float orientation)
+    {
+        units.Add(unit);
+        unit.transform.SetParent(transform, false);
+        unit.Location = location;
+        unit.Orientation = orientation;
+    }
+
+    public void RemoveUnit(HexUnit unit)
+    {
+        units.Remove(unit);
+        unit.Die();
     }
 
     bool Search(HexCell fromCell, HexCell toCell, int speed)
