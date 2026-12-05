@@ -35,6 +35,7 @@ public class HexCell : MonoBehaviour
     
     public HexCell NextWithSamePriority { get; set; }
 
+    public int SearchPhase { get; set; }
 
 
     public HexCell GetNeighbor(HexDirection direction)
@@ -87,9 +88,7 @@ public class HexCell : MonoBehaviour
     void RefreshPosition()
     {
         Vector3 position = transform.localPosition;
-        //position.y = elevation * HexMetrics.elevationStep;
-        
-        //position.y += (HexMetrics.SampleNoise(position).y * 2f - 1f) * HexMetrics.elevationPerturbStrength;
+
         transform.localPosition = position;
 
         Vector3 uiPosition = uiRect.localPosition;
@@ -123,7 +122,7 @@ public class HexCell : MonoBehaviour
         
     }
 
-   //public Color color;
+   
    public int terrainTypeIndex;
 
 

@@ -23,8 +23,9 @@ public class HexGrid : MonoBehaviour
     public Color[] colors;
 
     HexCellPriorityQueue searchFrontier;
-
     
+    int searchFrontierPhase;
+
 
 
     void Awake()
@@ -81,7 +82,6 @@ public class HexGrid : MonoBehaviour
         position = transform.InverseTransformPoint(position);
         HexCoordinates coordinates = HexCoordinates.FromPosition(position);
         int index = coordinates.X + coordinates.Z * cellCountX + coordinates.Z / 2;
-        //cell.color = color;
         return cells[index];
     }
 
@@ -179,7 +179,7 @@ public class HexGrid : MonoBehaviour
 
     public void Load(BinaryReader reader)
     {
-        //StopAllCoroutines();
+        
         for (int i = 0; i < cells.Length; i++)
         {
             cells[i].Load(reader);
@@ -202,6 +202,7 @@ public class HexGrid : MonoBehaviour
 
     void Search(HexCell fromCell, HexCell toCell, int speed)
     {
+        searchFrontierPhase += 2;
         if (searchFrontier == null)
         {
             searchFrontier = new HexCellPriorityQueue();
@@ -218,50 +219,28 @@ public class HexGrid : MonoBehaviour
             cells[i].DisableHighlight();
         }
         fromCell.EnableHighlight(Color.blue);
-        //toCell.EnableHighlight(Color.red);
+        
 
-        //WaitForSeconds delay = new WaitForSeconds(1 / 60f);
-        //List<HexCell> frontier = new List<HexCell>();
+        fromCell.SearchPhase = searchFrontierPhase;
         fromCell.Distance = 0;
-        //frontier.Add(fromCell);
+        
         searchFrontier.Enqueue(fromCell);
 
         while (searchFrontier.Count > 0)
         {
-            //yield return delay;
+            
             HexCell current = searchFrontier.Dequeue();
-            //frontier.RemoveAt(0);
-
-            //if (current == toCell)
-            //{
-            //    Debug.Log("Reached endpoint!");
-
-
-            //    current = current.PathFrom;
-            //    while (current != fromCell)
-            //    {
-            //        current.EnableHighlight(Color.white);
-            //        current = current.PathFrom;
-            //    }
-
-            //    //current = current.PathFrom; // newer
-            //    //while (current != fromCell)
-            //    //{
-            //    //    current.EnableHighlight(Color.white);
-            //    //    current = current.PathFrom;
-            //    //}
-            //    break;
-            //}
+            
 
             if (current == toCell)
             {
-                //Debug.Log("Reached endpoint!");
+                
 
                 int safetyCounter = 0;
 
                 while (current != null && current != fromCell)
                 {
-                    //Debug.Log("Current cell: " + current.coordinates);
+                
                     int turn = current.Distance / speed;
                     current.SetLabel(turn.ToString());
 
@@ -277,7 +256,7 @@ public class HexGrid : MonoBehaviour
                     }
                 }
 
-                //Debug.Log("Path reconstruction finished!");
+               
                 toCell.EnableHighlight(Color.red);
                 break;
             }
@@ -320,9 +299,9 @@ public class HexGrid : MonoBehaviour
                 }
                 */
 
-               //int distance = current.Distance + 5; /// how much does it cost pr cell
+               
 
-                int distance = current.Distance + 5 + moveCost;
+                int distance = current.Distance + 5 + moveCost; // 5 cost pr cell
                 int turn = distance / speed;
                 if (turn > currentTurn)
                 {
@@ -333,10 +312,10 @@ public class HexGrid : MonoBehaviour
                 if (neighbor.Distance == int.MaxValue)
                 {
                     neighbor.Distance = distance;
-                    //neighbor.SetLabel(turn.ToString());
+                    
                     neighbor.PathFrom = current;
                     neighbor.SearchHeuristic = neighbor.coordinates.DistanceTo(toCell.coordinates);
-                    //frontier.Add(neighbor);
+                    
                     searchFrontier.Enqueue(neighbor);
 
                 }
@@ -344,13 +323,13 @@ public class HexGrid : MonoBehaviour
                 {
                     int oldPriority = neighbor.SearchPriority;
                     neighbor.Distance = distance;
-                    //neighbor.SetLabel(turn.ToString());
+                    
                     neighbor.PathFrom = current;
                     searchFrontier.Change(neighbor, oldPriority);
 
                 }
 
-                //frontier.Sort((x, y) => x.SearchPriority.CompareTo(y.SearchPriority));
+                
 
             }
         }

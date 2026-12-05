@@ -62,7 +62,7 @@ public class HexMesh : MonoBehaviour
         Vector3 v2 = center + HexMetrics.GetSecondSolidCorner(direction);
 
         AddTriangle(center, v1, v2);
-        AddTriangleColor(cell.Color,cell.Color,cell.Color); ///////// need for game running ???
+        AddTriangleColor(cell.Color,cell.Color,cell.Color); ///////// mesh creation
 
         if (direction <= HexDirection.SE) // limit direction
         {
