@@ -167,8 +167,8 @@ public class HexGrid : MonoBehaviour
         return cells[x + z * cellCountX];
     }
 
-
     
+
     public void ShowUI(bool visible)
     {
         for (int i = 0; i < chunks.Length; i++)
@@ -356,7 +356,7 @@ public class HexGrid : MonoBehaviour
                 {
                     continue;
                 }
-                if (neighbor.IsUnderwater)
+                if (neighbor.IsUnderwater || neighbor.Unit)
                 {
                     continue;
                 }
@@ -435,5 +435,12 @@ public class HexGrid : MonoBehaviour
         }
     }
 
+    public bool HasPath
+    {
+        get
+        {
+            return currentPathExists;
+        }
+    }
 
 }

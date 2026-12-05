@@ -11,27 +11,36 @@ public class HexGameUI : MonoBehaviour
     HexCell currentCell;
 
     InputAction mousePosAction;
-    InputAction clickAction;
+    InputAction leftClickAction;
+    InputAction rightClickAction;
 
     HexUnit selectedUnit;
 
     void Awake()
     {
         mousePosAction = InputSystem.actions.FindAction("MousePos");
-        clickAction = InputSystem.actions.FindAction("Click");
+        leftClickAction = InputSystem.actions.FindAction("LeftClick");
+        rightClickAction = InputSystem.actions.FindAction("RightClick");
     }
 
     void Update()
     {
         if (!EventSystem.current.IsPointerOverGameObject())
         {
-            if (clickAction.IsPressed())
+            if (leftClickAction.IsPressed())
             {
                 DoSelection();
             }
             else if (selectedUnit)
             {
-                DoPathfinding();
+                if (rightClickAction.IsPressed())
+                {
+                    DoMove();
+                }
+                else
+                {
+                    DoPathfinding();
+                }
             }
 
         }
@@ -39,9 +48,9 @@ public class HexGameUI : MonoBehaviour
 
     public void SetEditMode(bool toggle)
     {
-        
         enabled = !toggle;
         grid.ShowUI(!toggle);
+        grid.ClearPath();
     }
 
     bool UpdateCurrentCell()
@@ -65,6 +74,7 @@ public class HexGameUI : MonoBehaviour
 
     void DoSelection()
     {
+        grid.ClearPath();
         UpdateCurrentCell();
         if (currentCell)
         {
@@ -76,6 +86,7 @@ public class HexGameUI : MonoBehaviour
     {
         if (UpdateCurrentCell())
         {
+            //if (currentCell && selectedUnit.IsValidDestination(currentCell)) // underwater 3.6
             if (currentCell)
             {
                 grid.FindPath(selectedUnit.Location, currentCell, 24);
@@ -87,5 +98,18 @@ public class HexGameUI : MonoBehaviour
         }
     }
 
+    //public bool IsValidDestination(HexCell cell) // underwater 3.6
+    //{
+    //    return !cell.IsUnderwater && !cell.Unit;
+    //}
+
+    void DoMove()
+    {
+        if (grid.HasPath)
+        {
+            selectedUnit.Location = currentCell;
+            grid.ClearPath();
+        }
+    }
 
 }

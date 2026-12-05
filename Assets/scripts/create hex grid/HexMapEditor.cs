@@ -15,7 +15,7 @@ public class HexMapEditor : MonoBehaviour
     
 
 
-    InputAction clickAction;
+    InputAction leftClickAction;
     InputAction mousePosAction;
     InputAction leftShiftAction;
     InputAction uKeyAction;
@@ -39,7 +39,7 @@ public class HexMapEditor : MonoBehaviour
 
     void Awake()
     {
-        clickAction = InputSystem.actions.FindAction("Click");
+        leftClickAction = InputSystem.actions.FindAction("LeftClick");
         mousePosAction = InputSystem.actions.FindAction("MousePos");
         leftShiftAction = InputSystem.actions.FindAction("LeftShift");
         uKeyAction = InputSystem.actions.FindAction("UKey");
@@ -51,7 +51,7 @@ public class HexMapEditor : MonoBehaviour
 
     void Update()
     {
-        if (clickAction.IsPressed() && !EventSystem.current.IsPointerOverGameObject())
+        if (leftClickAction.IsPressed() && !EventSystem.current.IsPointerOverGameObject())
         {
             HandleInput();
         }
