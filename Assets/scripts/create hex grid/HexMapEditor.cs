@@ -17,7 +17,8 @@ public class HexMapEditor : MonoBehaviour
 
     InputAction clickAction;
     InputAction mousePosAction;
-    InputAction LeftShiftAction;
+    InputAction leftShiftAction;
+    InputAction uKeyAction;
 
     
 
@@ -40,7 +41,10 @@ public class HexMapEditor : MonoBehaviour
     {
         clickAction = InputSystem.actions.FindAction("Click");
         mousePosAction = InputSystem.actions.FindAction("MousePos");
-        LeftShiftAction = InputSystem.actions.FindAction("LeftShift");
+        leftShiftAction = InputSystem.actions.FindAction("LeftShift");
+        uKeyAction = InputSystem.actions.FindAction("UKey");
+
+        
 
     }
 
@@ -51,11 +55,20 @@ public class HexMapEditor : MonoBehaviour
         {
             HandleInput();
         }
-        else
+        if (uKeyAction.IsPressed() && !EventSystem.current.IsPointerOverGameObject())
         {
-            previousCell = null;
+            if (leftShiftAction.IsPressed())
+            {
+                DestroyUnit();
+            }
+            else
+            {
+                CreateUnit();   
+            }
+            return;
         }
-
+       
+        previousCell = null;
     }
 
     public void SetEditMode()
@@ -79,14 +92,52 @@ public class HexMapEditor : MonoBehaviour
     }
 
 
-
-    void HandleInput()
+    HexCell GetCellUnderCursor()
     {
+        //Ray inputRay = Camera.main.ScreenPointToRay(Input.mousePosition);
         Ray inputRay = Camera.main.ScreenPointToRay(mousePosAction.ReadValue<Vector2>());
         RaycastHit hit;
         if (Physics.Raycast(inputRay, out hit))
         {
-            HexCell currentCell = hexGrid.GetCell(hit.point);
+            return hexGrid.GetCell(hit.point);
+        }
+        return null;
+    }
+
+    void CreateUnit()
+    {
+        HexCell cell = GetCellUnderCursor();
+        if (cell && !cell.Unit)
+        {
+            HexUnit unit = Instantiate(unitPrefab);
+            unit.transform.SetParent(hexGrid.transform, false);
+            unit.Location = cell;
+            unit.Orientation = Random.Range(0f, 360f);
+        }
+    }
+
+    void DestroyUnit()
+    {
+        HexCell cell = GetCellUnderCursor();
+        if (cell && cell.Unit)
+        {
+            cell.Unit.Die();
+        }
+    }
+
+
+
+    void HandleInput()
+    {
+        //Ray inputRay = Camera.main.ScreenPointToRay(mousePosAction.ReadValue<Vector2>());
+        //RaycastHit hit;
+        //if (Physics.Raycast(inputRay, out hit))
+        //{
+        //    HexCell currentCell = hexGrid.GetCell(hit.point);
+        HexCell currentCell = GetCellUnderCursor();
+        if (currentCell)
+        {
+
             if (previousCell && previousCell != currentCell)
             {
                 ValidateDrag(currentCell);
@@ -101,7 +152,7 @@ public class HexMapEditor : MonoBehaviour
                 EditCells(currentCell);
             }
 
-            else if (LeftShiftAction.IsPressed() && searchToCell != currentCell)
+            else if (leftShiftAction.IsPressed() && searchToCell != currentCell)
             {
                 if (searchFromCell)
                 {

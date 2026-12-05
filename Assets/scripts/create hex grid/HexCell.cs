@@ -37,6 +37,7 @@ public class HexCell : MonoBehaviour
 
     public int SearchPhase { get; set; }
 
+    public HexUnit Unit { get; set; }
 
     public HexCell GetNeighbor(HexDirection direction)
     {
@@ -108,6 +109,10 @@ public class HexCell : MonoBehaviour
                 {
                     neighbor.chunk.Refresh();
                 }
+            }
+            if (Unit)
+            {
+                Unit.ValidateLocation();
             }
         }
     }
@@ -257,7 +262,13 @@ public class HexCell : MonoBehaviour
             return outgoingRiver;
         }
     }
-
+    public Vector3 Position
+    {
+        get
+        {
+            return transform.localPosition;
+        }
+    }
     public bool HasRiver
     {
         get
@@ -410,6 +421,10 @@ public class HexCell : MonoBehaviour
     void RefreshSelfOnly()
     {
         chunk.Refresh();
+        if (Unit)
+        {
+            Unit.ValidateLocation();
+        }
     }
 
 
